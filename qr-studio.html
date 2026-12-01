@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Studio — Free QR Code Generator</title>
+<style>
+:root{--ink:#17231d;--muted:#68756d;--green:#176b4a;--green2:#e7f3ec;--line:#e2e9e4;--bg:#f5f8f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 max(6vw,22px);background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;letter-spacing:-.5px}.logo{width:37px;height:37px;border-radius:11px;background:var(--green);display:grid;place-items:center;color:white;font-size:21px}
+.tag{font-size:13px;color:var(--green);font-weight:700;background:var(--green2);padding:8px 12px;border-radius:99px}
+main{max-width:1040px;margin:54px auto;padding:0 22px}.intro{text-align:center;margin-bottom:34px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--green);font-weight:800}.intro h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:12px 0}.intro p{color:var(--muted);font-size:16px;margin:0}
+.workspace{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:stretch}.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 12px 35px #1c39200a}.panel h2{font-size:18px;margin:0 0 7px}.sub{font-size:13px;color:var(--muted);margin:0 0 23px}
+label{display:block;font-size:13px;font-weight:700;margin:0 0 9px}.urlrow{display:flex;gap:9px}.urlrow input{flex:1;min-width:0}.field{width:100%;border:1px solid #d9e2dc;border-radius:11px;padding:14px 15px;font:inherit;font-size:14px;outline:none;transition:.2s}.field:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b4a18}
+button{font:inherit;cursor:pointer;border:0;border-radius:11px;font-weight:750;transition:transform .15s,background .15s}button:active{transform:scale(.98)}.generate{background:var(--green);color:#fff;padding:0 19px}.generate:hover,.download:hover{background:#10553a}
+.hint{font-size:12px;color:var(--muted);margin:10px 0 24px}.options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}.options input[type=color]{width:100%;height:43px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#fff}.options select{width:100%;height:43px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:white;color:var(--ink)}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.download{background:var(--green);color:#fff;padding:13px 8px;font-size:13px}.download.secondary{background:#edf4ef;color:var(--green)}.download.secondary:hover{background:#dcebe1}
+.preview{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:390px;background:linear-gradient(145deg,#fff,#f7faf7)}.qr-frame{width:242px;height:242px;border:1px solid var(--line);border-radius:17px;background:#fff;display:grid;place-items:center;padding:17px;margin:10px 0 18px}.qr-frame canvas,.qr-frame img{max-width:100%;height:auto!important}.placeholder{width:100%;height:100%;display:grid;place-items:center;color:#a3b0a7;font-size:56px;background:#f7faf7;border-radius:9px}.preview-title{font-weight:800;margin:0 0 5px}.preview-note{font-size:12px;color:var(--muted);margin:0}.status{min-height:18px;font-size:12px;color:#b34435;margin-top:12px}.privacy{display:flex;justify-content:center;gap:8px;align-items:center;color:var(--muted);font-size:12px;margin:25px 0 0}.privacy span{color:var(--green)}
+footer{text-align:center;color:#8a968e;font-size:12px;padding:26px}
+@media(max-width:760px){main{margin:34px auto}.workspace{grid-template-columns:1fr}.preview{min-height:340px}.panel{padding:22px}.urlrow{flex-direction:column}.generate{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">⌗</div>QR Studio</div><div class="tag">100% Free · No sign-up</div></header>
+<main>
+<section class="intro"><div class="eyebrow">Simple. Fast. Private.</div><h1>Turn any link into a QR code.</h1><p>Create a QR code for a website URL and download it as an image or PDF.</p></section>
+<div class="workspace">
+<section class="panel">
+<h2>Create your QR code</h2><p class="sub">Paste a website link below to get started.</p>
+<label for="url">Website URL</label>
+<div class="urlrow"><input class="field" id="url" type="text" placeholder="https://example.com" autocomplete="url"><button class="generate" id="generate">Generate QR</button></div>
+<p class="hint">Tip: You can enter a full link or a domain like example.com.</p>
+<div class="options">
+<div><label for="dark">QR color</label><input id="dark" type="color" value="#111111"></div>
+<div><label for="light">Background color</label><input id="light" type="color" value="#ffffff"></div>
+</div>
+<label>Download format</label>
+<div class="actions">
+<button class="download" id="png">PNG image</button>
+<button class="download secondary" id="jpg">JPG image</button>
+<button class="download secondary" id="pdf">PDF file</button>
+</div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+</section>
+<section class="panel preview">
+<h2>QR preview</h2><p class="sub">Your generated code will appear here.</p>
+<div class="qr-frame" id="qr-frame"><div class="placeholder" id="placeholder">⌗</div><div id="qrcode" hidden></div></div>
+<p class="preview-title" id="preview-title">Ready when you are</p><p class="preview-note" id="preview-note">Enter a URL and click Generate QR.</p>
+</section>
+</div>
+<div class="privacy"><span>✓</span> Your link is processed in your browser. No account or backend required.</div>
+</main>
+<footer>Made for sharing · Free to use</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const urlInput=document.getElementById('url'), qrHolder=document.getElementById('qrcode'), statusEl=document.getElementById('status');
+let qr=null, currentUrl='';
+function normalizedUrl(value){
+  let v=value.trim();
+  if(!v) throw new Error('Please enter a website URL.');
+  if(!/^[a-zA-Z][a-zA-Z\\d+.-]*:/.test(v)) v='https://'+v;
+  let parsed; try{parsed=new URL(v)}catch(e){throw new Error('Please enter a valid URL, such as https://example.com.')}
+  if(!['http:','https:'].includes(parsed.protocol)) throw new Error('Please use a website link starting with http:// or https://.');
+  return parsed.href;
+}
+function generate(){
+  try{
+    if(!window.QRCode) throw new Error('QR library could not load. Check your internet connection and refresh.');
+    currentUrl=normalizedUrl(urlInput.value);
+    const dark=document.getElementById('dark').value, light=document.getElementById('light').value;
+    qrHolder.innerHTML=''; qrHolder.hidden=false; document.getElementById('placeholder').hidden=true;
+    qr=new QRCode(qrHolder,{text:currentUrl,width:500,height:500,colorDark:dark,colorLight:light,correctLevel:QRCode.CorrectLevel.H});
+    document.getElementById('preview-title').textContent='Your QR code is ready';
+    document.getElementById('preview-note').textContent=currentUrl;
+    statusEl.textContent='';
+  }catch(e){statusEl.textContent=e.message}
+}
+function getCanvas(){
+  if(!qr) {statusEl.textContent='Generate a QR code first.';return null}
+  const canvas=qrHolder.querySelector('canvas');
+  if(canvas)return canvas;
+  const img=qrHolder.querySelector('img');
+  if(img && img.complete){const c=document.createElement('canvas');c.width=500;c.height=500;const ctx=c.getContext('2d');ctx.fillStyle=document.getElementById('light').value;ctx.fillRect(0,0,500,500);ctx.drawImage(img,0,0,500,500);return c}
+  statusEl.textContent='QR image is not ready yet. Please try again.';return null;
+}
+function downloadImage(type){
+  const canvas=getCanvas();if(!canvas)return;
+  const mime=type==='jpg'?'image/jpeg':'image/png';
+  const a=document.createElement('a');a.href=canvas.toDataURL(mime,type==='jpg'?0.95:1);a.download='qr-code.'+(type==='jpg'?'jpg':'png');a.click();
+  statusEl.textContent='Your '+type.toUpperCase()+' download is ready.';
+}
+function downloadPdf(){
+  const canvas=getCanvas();if(!canvas)return;
+  if(!window.jspdf){statusEl.textContent='PDF library could not load. Check your internet connection and refresh.';return}
+  const {jsPDF}=window.jspdf, pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const img=canvas.toDataURL('image/png');
+  pdf.setFont('helvetica','bold');pdf.setFontSize(20);pdf.text('Website QR Code',105,35,{align:'center'});
+  pdf.addImage(img,'PNG',55,55,100,100);
+  pdf.setFont('helvetica','normal');pdf.setFontSize(10);
+  const lines=pdf.splitTextToSize(currentUrl,160);pdf.text(lines,105,170,{align:'center'});
+  pdf.save('qr-code.pdf');statusEl.textContent='Your PDF download is ready.';
+}
+document.getElementById('generate').addEventListener('click',generate);
+urlInput.addEventListener('keydown',e=>{if(e.key==='Enter')generate()});
+document.getElementById('png').addEventListener('click',()=>downloadImage('png'));
+document.getElementById('jpg').addEventListener('click',()=>downloadImage('jpg'));
+document.getElementById('pdf').addEventListener('click',downloadPdf);
+document.getElementById('dark').addEventListener('input',()=>{if(qr)generate()});
+document.getElementById('light').addEventListener('input',()=>{if(qr)generate()});
+</script>
+</body>
+</html>
